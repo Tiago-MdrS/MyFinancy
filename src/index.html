@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Financy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="app">
+
+  <nav class="sidebar">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="#c8f567"/><path d="M7 14h14M14 7v14" stroke="#0f0f0f" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Financy</span>
+    </div>
+    <ul class="nav-items">
+      <li class="nav-item active" data-page="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        Dashboard
+      </li>
+      <li class="nav-item" data-page="extrato">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        Extrato
+      </li>
+      <li class="nav-item" data-page="metas">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21"/><line x1="3" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21" y2="12"/></svg>
+        Metas
+      </li>
+      <li class="nav-item" data-page="nova">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        Nova transação
+      </li>
+      <li class="nav-item" data-page="categorias">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Categorias
+      </li>
+      <li class="nav-item" data-page="importar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Importar CSV
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="mes-selector">
+        <button id="mes-prev">&#8592;</button>
+        <span id="mes-label">Abr 2026</span>
+        <button id="mes-next">&#8594;</button>
+      </div>
+      <button class="btn-backup" onclick="fazerBackupManual()" title="Fazer backup agora">&#128190; Backup</button>
+    </div>
+  </nav>
+
+  <main class="content">
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <header class="page-header">
+        <h1>Dashboard</h1>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="subtitle" id="dash-periodo"></span>
+          <button class="btn-accent" onclick="gerarPDF()">⬇ Exportar PDF</button>
+        </div>
+      </header>
+      <div class="cards-grid" id="cards-resumo"></div>
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-label">Receitas vs Despesas — últimos 6 meses</div>
+          <div class="chart-wrap" style="height:240px"><canvas id="rvChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-label">Gastos por categoria</div>
+          <div class="legend-wrap" id="cat-legend"></div>
+          <div class="chart-wrap" style="height:200px"><canvas id="catChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXTRATO -->
+    <section class="page" id="page-extrato">
+      <header class="page-header">
+        <h1>Extrato</h1>
+        <div class="filter-tabs">
+          <button class="ftab active" data-f="todos">Todos</button>
+          <button class="ftab" data-f="Receita">Receitas</button>
+          <button class="ftab" data-f="Despesa">Despesas</button>
+        </div>
+      </header>
+      <div class="table-wrap">
+        <table class="ext-table">
+          <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th class="right">Valor</th><th></th></tr></thead>
+          <tbody id="tbody-extrato"></tbody>
+        </table>
+        <div class="empty-state" id="extrato-empty" style="display:none"><p>Nenhuma transação encontrada.</p></div>
+      </div>
+    </section>
+
+    <!-- METAS -->
+    <section class="page" id="page-metas">
+      <header class="page-header">
+        <h1>Metas financeiras</h1>
+        <button class="btn-accent" onclick="abrirModalMeta()">+ Nova meta</button>
+      </header>
+      <div class="metas-grid" id="metas-grid"></div>
+      <div class="empty-state" id="metas-empty" style="display:none"><p>Nenhuma meta cadastrada ainda.</p></div>
+    </section>
+
+    <!-- NOVA TRANSAÇÃO -->
+    <section class="page" id="page-nova">
+      <header class="page-header"><h1>Nova transação</h1></header>
+      <div class="form-card">
+        <div class="form-tipo">
+          <button class="tipo-btn active" id="tipo-desp" onclick="setTipo('Despesa')">Despesa</button>
+          <button class="tipo-btn" id="tipo-rec" onclick="setTipo('Receita')">Receita</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Descrição</label>
+            <input id="f-desc" type="text" placeholder="Ex: Supermercado"/>
+          </div>
+          <div class="form-group small">
+            <label>Valor (R$)</label>
+            <input id="f-val" type="number" min="0" step="0.01" placeholder="0,00"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Categoria</label>
+            <select id="f-cat"></select>
+          </div>
+          <div class="form-group small">
+            <label>Data</label>
+            <input id="f-data" type="date"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nota (opcional)</label>
+          <input id="f-nota" type="text" placeholder="Observação..."/>
+        </div>
+        <button class="btn-submit" onclick="salvarTx()">Salvar transação</button>
+        <div class="form-feedback" id="form-feedback"></div>
+      </div>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section class="page" id="page-categorias">
+      <header class="page-header">
+        <h1>Categorias</h1>
+        <button class="btn-accent" onclick="abrirModalCategoria()">+ Nova categoria</button>
+      </header>
+      <div class="table-wrap">
+        <table class="ext-table">
+          <thead><tr><th>Cor</th><th>Nome</th><th>Tipo padrão</th><th></th></tr></thead>
+          <tbody id="tbody-cats"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- IMPORTAR CSV -->
+    <section class="page" id="page-importar">
+      <header class="page-header"><h1>Importar CSV</h1></header>
+      <div class="form-card" style="max-width:700px">
+        <p style="color:var(--text2);font-size:13px;margin-bottom:20px;line-height:1.6">
+          Importe transações a partir de um arquivo CSV exportado do seu banco.<br/>
+          O arquivo deve ter as colunas: <span style="color:var(--accent);font-family:var(--font-mono)">data, descricao, valor, tipo, categoria</span><br/>
+          <span style="color:var(--text3);font-size:12px">Datas no formato DD/MM/AAAA ou AAAA-MM-DD. Tipo: Receita ou Despesa.</span>
+        </p>
+        <div class="csv-drop" id="csv-drop" onclick="selecionarCSV()">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--text3)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <p style="color:var(--text2);margin-top:10px;font-size:14px">Clique para selecionar o arquivo CSV</p>
+          <p style="color:var(--text3);font-size:12px;margin-top:4px">ou arraste e solte aqui</p>
+        </div>
+        <div id="csv-preview" style="display:none">
+          <div class="section-head" style="margin:16px 0 8px">
+            <span style="font-size:13px;color:var(--text2)" id="csv-info"></span>
+            <div style="display:flex;gap:8px">
+              <button class="btn-cancel" onclick="limparCSV()">Cancelar</button>
+              <button class="btn-accent" onclick="confirmarImportacao()">Importar tudo</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:300px;overflow-y:auto">
+            <table class="ext-table"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th class="right">Valor</th><th>Status</th></tr></thead>
+            <tbody id="csv-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL META -->
+<div class="modal-overlay" id="modal-meta" style="display:none" onclick="fecharModalSe(event,'modal-meta')">
+  <div class="modal-box">
+    <h2>Nova meta</h2>
+    <div class="form-group"><label>Nome da meta</label><input id="m-nome" type="text" placeholder="Ex: Viagem para Europa"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Valor atual (R$)</label><input id="m-atual" type="number" min="0" step="0.01" placeholder="0,00"/></div>
+      <div class="form-group"><label>Valor total (R$)</label><input id="m-total" type="number" min="1" step="0.01" placeholder="0,00"/></div>
+    </div>
+    <div class="form-group"><label>Cor</label><div class="color-picker" id="color-picker"></div></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal('modal-meta')">Cancelar</button>
+      <button class="btn-accent" onclick="salvarMeta()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR TRANSAÇÃO -->
+<div class="modal-overlay" id="modal-editar" style="display:none" onclick="fecharModalSe(event,'modal-editar')">
+  <div class="modal-box">
+    <h2>Editar transação</h2>
+    <input type="hidden" id="e-id"/>
+    <div class="form-tipo">
+      <button class="tipo-btn active" id="e-tipo-desp" onclick="setTipoEditar('Despesa')">Despesa</button>
+      <button class="tipo-btn" id="e-tipo-rec" onclick="setTipoEditar('Receita')">Receita</button>
+    </div>
+    <div class="form-row" style="margin-top:16px">
+      <div class="form-group"><label>Descrição</label><input id="e-desc" type="text"/></div>
+      <div class="form-group small"><label>Valor (R$)</label><input id="e-val" type="number" min="0" step="0.01"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Categoria</label><select id="e-cat"></select></div>
+      <div class="form-group small"><label>Data</label><input id="e-data" type="date"/></div>
+    </div>
+    <div class="form-group"><label>Nota</label><input id="e-nota" type="text" placeholder="Observação..."/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal('modal-editar')">Cancelar</button>
+      <button class="btn-accent" onclick="salvarEdicao()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO -->
+<div class="modal-overlay" id="modal-confirm" style="display:none" onclick="fecharModalSe(event,'modal-confirm')">
+  <div class="modal-box" style="max-width:360px">
+    <h2 id="confirm-title">Confirmar</h2>
+    <p id="confirm-msg" style="color:var(--text2);font-size:14px;margin:12px 0 20px;line-height:1.5"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal('modal-confirm')">Cancelar</button>
+      <button class="btn-danger" id="confirm-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CATEGORIA -->
+<div class="modal-overlay" id="modal-cat" style="display:none" onclick="fecharModalSe(event,'modal-cat')">
+  <div class="modal-box" style="max-width:380px">
+    <h2>Nova categoria</h2>
+    <div class="form-group"><label>Nome</label><input id="c-nome" type="text" placeholder="Ex: Pets"/></div>
+    <div class="form-group"><label>Tipo padrão</label>
+      <select id="c-tipo"><option value="Despesa">Despesa</option><option value="Receita">Receita</option></select>
+    </div>
+    <div class="form-group"><label>Cor</label><div class="color-picker" id="color-picker-cat"></div></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal('modal-cat')">Cancelar</button>
+      <button class="btn-accent" onclick="salvarCategoria()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

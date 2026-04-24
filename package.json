@@ -1,0 +1,39 @@
+{
+  "name": "financy",
+  "version": "1.0.0",
+  "description": "Dashboard de finanças pessoais",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64",
+    "build:all": "electron-builder -mwl"
+  },
+  "build": {
+    "appId": "com.financy.app",
+    "productName": "Financy",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/financy.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/financy.png",
+      "uninstallerIcon": "assets/financy.png",
+      "installerHeaderIcon": "assets/financy.png",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  }
+}
